@@ -1,0 +1,50 @@
+name: ONLYROOT.GG Source Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-source:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Build source
+        working-directory: rootbeer
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon clean assembleDebug
+
+      - name: Package source
+        run: |
+          zip -r ONLYROOT-GG-SOURCE.zip rootbeer \
+            -x "rootbeer/.gradle/*" \
+               "rootbeer/**/build/*"
+
+      - name: Upload outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ONLYROOT-GG-SOURCE-BUILD
+          path: |
+            ONLYROOT-GG-SOURCE.zip
+            rootbeer/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 90
+          
