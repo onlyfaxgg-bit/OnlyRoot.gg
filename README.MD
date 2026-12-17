@@ -1,4 +1,4 @@
-# ONLYROOT.GG
+# ONLYROOT.GG (readme by ai)
 
 **Android Development • Source Builds • Community Project**
 
