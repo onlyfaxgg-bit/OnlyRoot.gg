@@ -1,26 +1,21 @@
-name: Build ONLYROOT.GG APK
+name: ONLYROOT.GG Android Build
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
 
-concurrency:
-  group: onlyroot-android-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
-    name: Build Android APKs
+    name: Build ONLYROOT.GG APK
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+
     steps:
-      - name: Check out source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -30,26 +25,20 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
-        run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+      - name: Make Gradle executable
+        working-directory: rootbeer
+        run: chmod +x gradlew
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Build Debug APK
+        working-directory: rootbeer
+        run: ./gradlew --no-daemon clean assembleDebug
 
-      - name: Build debug and release APKs
-        working-directory: Rootbeer
-        run: |
-          chmod +x ./gradlew
-          ./gradlew --no-daemon clean :app:assembleDebug :app:assembleRelease
-
-      - name: Upload APK artifacts
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ONLYROOT-GG-apks
-          path: |
-            Rootbeer/app/build/outputs/apk/debug/*.apk
-            Rootbeer/app/build/outputs/apk/release/*.apk
+          name: ONLYROOT-GG-APK
+          path: rootbeer/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
